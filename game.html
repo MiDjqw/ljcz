@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Миф / Реальность | Пастельная игра о России</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none; /* только для эстетики, текст копируется */
+    }
+
+    body {
+      background: linear-gradient(135deg, #cfe9ff 0%, #b8d9f5 100%);
+      font-family: 'Segoe UI', 'Quicksand', system-ui, -apple-system, 'Helvetica Neue', 'Noto Sans CJK SC', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 20px;
+    }
+
+    /* главный контейнер — пастельно-голубая дымка */
+    .game-container {
+      max-width: 1200px;
+      width: 100%;
+      background: rgba(250, 252, 255, 0.96);
+      border-radius: 56px;
+      box-shadow: 0 20px 40px rgba(90, 130, 170, 0.2), 0 4px 12px rgba(0, 0, 0, 0.05);
+      backdrop-filter: blur(2px);
+      overflow: hidden;
+      transition: all 0.2s;
+      border: 1px solid rgba(210, 230, 250, 0.7);
+    }
+
+    /* шапка в пастельно-бирюзовых тонах */
+    .project-header {
+      background: #9ac2db;   /* мягкий пастельно-голубой */
+      padding: 20px 28px;
+      color: #1f3b4c;
+      text-align: center;
+      position: relative;
+      border-bottom: 1px solid #c2defa;
+    }
+
+    .lang-switch {
+      position: absolute;
+      top: 18px;
+      right: 24px;
+      display: flex;
+      gap: 12px;
+      background: rgba(220, 240, 255, 0.6);
+      backdrop-filter: blur(8px);
+      padding: 6px 16px;
+      border-radius: 60px;
+      border: 1px solid white;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: #1e3a4d;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 40px;
+      transition: 0.1s;
+      font-family: inherit;
+      letter-spacing: 0.3px;
+    }
+
+    .lang-btn.active {
+      background: #f0f9ff;
+      color: #186fac;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      font-weight: bold;
+    }
+
+    .project-header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      padding-right: 110px;
+      text-shadow: 0 1px 0 white;
+    }
+
+    .project-header p {
+      font-size: 0.9rem;
+      opacity: 0.85;
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    /* панель статистики — пастельная мята */
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      background: #cbe5f0;
+      color: #1f4e6e;
+      padding: 12px 28px;
+      font-weight: 600;
+      border-bottom: 1px solid #d9ecfc;
+    }
+
+    .score-box, .card-counter {
+      background: #eef4fa;
+      padding: 6px 20px;
+      border-radius: 60px;
+      font-size: 1.1rem;
+      box-shadow: inset 0 1px 2px #bdd6e8, 0 2px 4px rgba(0,0,0,0.02);
+      color: #1e5a7a;
+    }
+
+    .score-box span:first-child, .card-counter span:first-child {
+      color: #387e9e;
+      margin-right: 8px;
+      font-weight: 600;
+    }
+
+    /* главная игровая зона */
+    .game-play-area {
+      padding: 32px 28px 28px;
+    }
+
+    /* карточка вопроса — нежная, воздушная */
+    .question-card {
+      background: #ffffffdd;
+      backdrop-filter: blur(4px);
+      border-radius: 48px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 15px 25px -10px rgba(90, 120, 150, 0.2);
+      margin-bottom: 28px;
+      border: 1px solid #ffffff;
+      background: #fffffffa;
+    }
+
+    .question-emoji {
+      font-size: 3.2rem;
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 1.8rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #1f4968;
+      background: #ebf5ff;
+      display: inline-block;
+      padding: 10px 28px;
+      border-radius: 80px;
+      box-shadow: inset 0 0 0 1px #cde5fa, 0 6px 12px -8px rgba(0,0,0,0.1);
+    }
+
+    .context-note {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: #628aa8;
+      background: #e6f2fc;
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 50px;
+    }
+
+    /* кнопки ответа — пастельные акценты */
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: center;
+      margin: 30px 0 25px;
+    }
+
+    .game-btn {
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 14px 26px;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .game-btn.myth {
+      background: #ffe0b5;
+      color: #8b5a2b;
+      border-bottom: 3px solid #e6bc83;
+    }
+    .game-btn.reality {
+      background: #c7e9d0;
+      color: #2a6741;
+      border-bottom: 3px solid #9bc0a6;
+    }
+    .game-btn.curious {
+      background: #cfe2ff;
+      color: #2a6285;
+      border-bottom: 3px solid #9bb7d4;
+    }
+    .game-btn:active {
+      transform: scale(0.96);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    /* фидбек */
+    .feedback {
+      background: #edf5fc;
+      border-radius: 48px;
+      padding: 18px 24px;
+      margin: 12px 0 20px;
+      font-size: 1rem;
+      text-align: center;
+      border-left: 8px solid #9ac2db;
+      color: #1e4a6e;
+    }
+    .feedback.correct {
+      background: #dcf5e2;
+      border-left-color: #479f6e;
+    }
+    .feedback.wrong {
+      background: #ffe5df;
+      border-left-color: #dc8d7a;
+    }
+
+    .next-btn {
+      background: #6ea5c2;
+      color: white;
+      border: none;
+      font-size: 1.15rem;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      max-width: 260px;
+      margin: 15px auto 0;
+      display: block;
+      transition: 0.1s;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+    }
+    .next-btn:active { transform: scale(0.96); }
+
+    /* результат игры */
+    .result-panel {
+      background: #dbeefb;
+      border-radius: 48px;
+      padding: 32px;
+      text-align: center;
+      color: #2c5e7a;
+      margin-top: 15px;
+      border: 1px solid #c2defa;
+    }
+
+    .restart-btn {
+      background: #f3cf9a;
+      border: none;
+      font-size: 1.2rem;
+      padding: 12px 28px;
+      border-radius: 60px;
+      font-weight: bold;
+      margin-top: 22px;
+      cursor: pointer;
+      color: #4c3b22;
+      transition: 0.1s;
+    }
+
+    .hide { display: none; }
+
+    footer {
+      background: #cde1ef;
+      color: #426a85;
+      text-align: center;
+      padding: 14px;
+      font-size: 0.75rem;
+      border-top: 1px solid #c2dcf2;
+    }
+
+    @media (max-width: 630px) {
+      .question-text { font-size: 1.2rem; }
+      .game-btn { padding: 10px 16px; font-size: 0.85rem; }
+      .lang-switch { top: 10px; right: 12px; gap: 4px; padding: 4px 12px; }
+      .project-header h1 { font-size: 1.2rem; padding-right: 80px; }
+      .stats-bar { flex-direction: column; gap: 8px; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <div class="project-header">
+    <div class="lang-switch">
+      <button class="lang-btn" data-lang="ru">🇷🇺 RU</button>
+      <button class="lang-btn" data-lang="en">🇬🇧 EN</button>
+      <button class="lang-btn" data-lang="zh">🇨🇳 中文</button>
+    </div>
+    <h1 id="mainTitle">🌸 Миф / Реальность: Образ России</h1>
+    <p id="subTitle">🎓 обсуждаем стереотипы • угадай: Миф или Реальность?</p>
+  </div>
+  <div class="stats-bar">
+    <div class="score-box"><span id="scoreLabel">🏆 Счёт:</span> <span id="scoreValue">0</span></div>
+    <div class="card-counter"><span id="qLabel">📋 Вопрос:</span> <span id="qIndexDisplay">1</span> / <span id="totalQuestions">0</span></div>
+  </div>
+  <div class="game-play-area" id="gamePlayArea"></div>
+  <footer id="footerText">🌼 Пастельный проект | Стереотипы и реальные факты о России глазами студентов</footer>
+</div>
+
+<script>
+  // ======================== МУЛЬТИЯЗЫЧНАЯ БАЗА =========================
+  const localeData = {
+    ru: {
+      title: "🌸 Миф / Реальность: Образ России глазами студентов",
+      sub: "🎓 обсуждаем стереотипы • угадай: Миф или Реальность?",
+      scoreLabel: "🏆 Счёт:",
+      qLabel: "📋 Вопрос:",
+      footer: "🌼 Пастельный проект | Стереотипы и реальные факты о России",
+      contextNote: "💬 как думаете: стереотип (миф) или реальный факт?",
+      mythBtn: "🐻 МИФ / СТЕРЕОТИП",
+      realityBtn: "✅ РЕАЛЬНОСТЬ / ФАКТ",
+      curiousBtn: "🤔 СЛЫШАЛ, НО НЕ ЗНАЮ + опыт",
+      nextBtn: "➡️ Следующий вопрос",
+      gameOver: "🏁 Игра завершена",
+      encouragementPrefix: "Твой счёт:",
+      thanksMsg: "🌍 Спасибо, что участвуешь в проекте «Образ России глазами иностранных студентов». Обсуждайте стереотипы, делитесь личным опытом — это разрушает барьеры!",
+      restart: "🔄 Сыграть снова",
+      correctFeedback: (exp) => `🎉 Верно! ${exp}`,
+      wrongFeedback: (exp) => `❌ Не угадали! ${exp}`,
+      curiousFeedback: (type, exp) => `🤝 Спасибо за честность! Ты поделился сомнением или личным опытом — это классно. На самом деле это ${type}. ${exp} ✨ +1 балл.`,
+      mythType: "миф/стереотип",
+      realityType: "реальный факт",
+      qText: [
+        "🐻 По улицам российских городов свободно гуляют медведи",
+        "❄️ В России почти весь год длится суровая зима и лютый мороз",
+        "🚀 Юрий Гагарин — первый человек в космосе, и это реальный факт из России (СССР)",
+        "🇷🇺 Все русские регулярно читают романы Достоевского и Толстого",
+        "🥟 Пельмени, борщ и блины — повседневная еда для большинства россиян",
+        "⚠️ Путешествовать по России опасно, везде высокий уровень преступности для иностранцев",
+        "🍞 Чёрный хлеб едят чаще белого, а чай пьют из стаканов с подстаканником",
+        "🏭 В России не развит IT и технологии, только нефть и газ",
+        "🎭 В метро Москвы и Петербурга можно увидеть настоящие дворцы, мрамор и люстры",
+        "🇷🇺 Россияне никогда не улыбаются незнакомцам — это грубость"
+      ],
+      explanations: [
+        "Реальность: медведи живут в лесах и заповедниках. В городах их не встретишь, разве что в цирке или зоопарке. Стереотип очень популярен за рубежом!",
+        "Факт: в России огромная территория. Летом в Сочи, Крыму, Краснодаре +30°C, а в некоторых регионах зима длится 5 месяцев — всё зависит от региона.",
+        "Это правда! 12 апреля 1961 года Юрий Гагарин совершил исторический полёт, и Россия гордится этим достижением.",
+        "Миф: классику любят многие, но не все россияне читают Достоевского каждый день. В школе проходят, но круг чтения очень разный.",
+        "Ближе к реальности. Борщ, пельмени, блины действительно очень популярны, но также едят плов, шаурму, разные каши. Это часть культуры!",
+        "Миф: миллионы туристов из Китая, Европы спокойно путешествуют по России. Россия гостеприимна и безопасна для гостей.",
+        "Отчасти правда: чёрный хлеб очень любят, подстаканники в поездах — часть традиции. Культурный факт!",
+        "Миф! Россия известна программистами, Яндексом, Касперским, инновациями в космосе и ядерной физике.",
+        "Чистая правда: станции метро в Москве называют 'подземными музеями' — мрамор, бронза, мозаика. Уникальная реальность!",
+        "Культурное отличие: улыбка незнакомцам не обязательна, но это не значит, что люди злые. С друзьями улыбаются постоянно."
+      ]
+    },
+    en: {
+      title: "🌸 Myth / Reality: Russia Through Students' Eyes",
+      sub: "🎓 discuss stereotypes • guess: Myth or Reality?",
+      scoreLabel: "🏆 Score:",
+      qLabel: "📋 Question:",
+      footer: "🌼 Pastel project | Stereotypes vs real facts about Russia",
+      contextNote: "💬 what do you think: stereotype (myth) or real fact?",
+      mythBtn: "🐻 MYTH / STEREOTYPE",
+      realityBtn: "✅ REALITY / FACT",
+      curiousBtn: "🤔 HEARD BUT NOT SURE + share experience",
+      nextBtn: "➡️ Next question",
+      gameOver: "🏁 Game Over",
+      encouragementPrefix: "Your score:",
+      thanksMsg: "🌍 Thank you for participating in 'Russia Through Foreign Students' Eyes'. Discuss stereotypes, share experience — it breaks barriers!",
+      restart: "🔄 Play again",
+      correctFeedback: (exp) => `🎉 Correct! ${exp}`,
+      wrongFeedback: (exp) => `❌ Wrong! ${exp}`,
+      curiousFeedback: (type, exp) => `🤝 Thanks for honesty! You shared doubt or experience — that's great. Actually it's ${type}. ${exp} ✨ +1 point.`,
+      mythType: "myth/stereotype",
+      realityType: "real fact",
+      qText: [
+        "🐻 Bears roam freely through Russian city streets",
+        "❄️ In Russia, harsh winter and freezing cold last almost all year",
+        "🚀 Yuri Gagarin was the first human in space — real fact from Russia (USSR)",
+        "🇷🇺 All Russians regularly read Dostoevsky and Tolstoy novels",
+        "🥟 Pelmeni, borscht and blini are everyday food for most Russians",
+        "⚠️ Traveling in Russia is dangerous, high crime rate for foreigners",
+        "🍞 Black bread is eaten more often than white, and tea is drunk from glass holders",
+        "🏭 Russia has no IT or tech development, only oil and gas",
+        "🎭 Moscow and St. Petersburg metro stations are like real palaces with marble and chandeliers",
+        "🇷🇺 Russians never smile at strangers — it's rude"
+      ],
+      explanations: [
+        "Reality: bears live in forests and reserves. You won't meet them in cities except in circuses or zoos.",
+        "Fact: Russia is huge. In summer Sochi, Crimea reach +30°C, while some regions have winter 5 months — depends on region.",
+        "True! On April 12, 1961 Yuri Gagarin made historic flight, Russia is proud of this achievement.",
+        "Myth: many love classics but not all Russians read Dostoevsky daily. Reading tastes vary.",
+        "Close to reality. Borscht, pelmeni, blini are very popular, also plov, shawarma, porridge. Part of culture!",
+        "Myth: millions of tourists from China, Europe travel safely across Russia. Russia is hospitable and safe.",
+        "Partly true: black bread is loved, tea glass holders on trains are traditional. Cultural fact!",
+        "Myth! Russia is known for programmers, Yandex, Kaspersky, space and nuclear innovations.",
+        "Absolutely true: Moscow metro stations are called 'underground palaces' — marble, bronze, mosaic.",
+        "Cultural difference: smiling at strangers is not obligatory, but that doesn't mean people are mean."
+      ]
+    },
+    zh: {
+      title: "🌸 迷思 / 现实：外国留学生眼中的俄罗斯",
+      sub: "🎓 讨论刻板印象 • 猜猜：迷思还是现实？",
+      scoreLabel: "🏆 得分:",
+      qLabel: "📋 问题:",
+      footer: "🌼 柔和项目 | 关于俄罗斯的刻板印象与现实",
+      contextNote: "💬 你觉得：这个是刻板印象（迷思）还是真实情况？",
+      mythBtn: "🐻 迷思 / 刻板印象",
+      realityBtn: "✅ 现实 / 事实",
+      curiousBtn: "🤔 听说过但不清楚 + 分享经验",
+      nextBtn: "➡️ 下一题",
+      gameOver: "🏁 游戏结束",
+      encouragementPrefix: "你的得分:",
+      thanksMsg: "🌍 感谢参与「外国留学生眼中的俄罗斯」项目。讨论刻板印象，分享个人经验——打破隔阂！",
+      restart: "🔄 重新开始",
+      correctFeedback: (exp) => `🎉 正确！ ${exp}`,
+      wrongFeedback: (exp) => `❌ 答错了！ ${exp}`,
+      curiousFeedback: (type, exp) => `🤝 感谢你的坦诚！你分享了疑问或亲身经历，这很棒。实际上这是 ${type}。 ${exp} ✨ +1分。`,
+      mythType: "迷思/刻板印象",
+      realityType: "真实事实",
+      qText: [
+        "🐻 俄罗斯城市街头有熊自由漫步",
+        "❄️ 俄罗斯几乎全年都是严冬和酷寒",
+        "🚀 尤里·加加林是第一个进入太空的人——这是俄罗斯(苏联)的真实事实",
+        "🇷🇺 所有俄罗斯人都经常阅读陀思妥耶夫斯基和托尔斯泰的小说",
+        "🥟 饺子、罗宋汤和薄饼是大多数俄罗斯人的日常食物",
+        "⚠️ 在俄罗斯旅行很危险，对外国人来说犯罪率很高",
+        "🍞 俄罗斯人吃黑面包比白面包多，喝茶用玻璃杯和杯托",
+        "🏭 俄罗斯没有IT和技术发展，只有石油和天然气",
+        "🎭 莫斯科和圣彼得堡的地铁站就像真正的宫殿，有大理石和水晶灯",
+        "🇷🇺 俄罗斯人从不向陌生人微笑——这是粗鲁的行为"
+      ],
+      explanations: [
+        "事实：熊生活在森林和自然保护区。城市里遇不到，除非在动物园。",
+        "事实：俄罗斯幅员辽阔。夏天索契达30°C，但有些地区冬天长达5个月。",
+        "真实！1961年4月12日加加林完成历史性飞行，俄罗斯为此自豪。",
+        "迷思：很多人喜欢经典文学，但不是所有俄罗斯人每天都读陀思妥耶夫斯基。",
+        "接近现实。罗宋汤、饺子和薄饼非常受欢迎，也吃抓饭等。文化的一部分！",
+        "迷思：每年数百万游客安全地在俄罗斯旅行。俄罗斯热情好客。",
+        "部分真实：黑面包很受欢迎，火车上用杯托喝茶是传统。",
+        "迷思！俄罗斯以程序员、Yandex、卡巴斯基和太空创新闻名。",
+        "完全真实：莫斯科地铁站被称为「地下宫殿」——大理石、青铜、马赛克。",
+        "文化差异：对陌生人微笑不是必须的，但这不意味着人们不友好。"
+      ]
+    }
+  };
+
+  const correctAnswers = ["myth", "myth", "reality", "myth", "reality", "myth", "reality", "myth", "reality", "myth"];
+  let currentLang = "ru";
+  let currentIndex = 0;
+  let score = 0;
+  let answered = false;
+  const totalQuestions = correctAnswers.length;
+
+  // DOM
+  const gameArea = document.getElementById('gamePlayArea');
+  const scoreSpan = document.getElementById('scoreValue');
+  const qIndexSpan = document.getElementById('qIndexDisplay');
+  const totalSpan = document.getElementById('totalQuestions');
+  const mainTitle = document.getElementById('mainTitle');
+  const subTitle = document.getElementById('subTitle');
+  const scoreLabelSpan = document.getElementById('scoreLabel');
+  const qLabelSpan = document.getElementById('qLabel');
+  const footerSpan = document.getElementById('footerText');
+
+  function updateStatsUI() {
+    scoreSpan.textContent = score;
+    qIndexSpan.textContent = currentIndex + 1;
+  }
+
+  function getLocalizedQuestion(idx) { return localeData[currentLang].qText[idx]; }
+  function getLocalizedExplanation(idx) { return localeData[currentLang].explanations[idx]; }
+
+  function renderCurrentQuestion() {
+    if (currentIndex >= totalQuestions) {
+      renderGameOver();
+      return;
+    }
+    answered = false;
+    const lang = localeData[currentLang];
+    const qText = getLocalizedQuestion(currentIndex);
+    const html = `
+      <div class="question-card">
+        <div class="question-emoji">🧐</div>
+        <div class="question-text">${escapeHtml(qText)}</div>
+        <div class="context-note">${escapeHtml(lang.contextNote)}</div>
+      </div>
+      <div class="action-buttons">
+        <button class="game-btn myth" data-answer="myth">${lang.mythBtn}</button>
+        <button class="game-btn reality" data-answer="reality">${lang.realityBtn}</button>
+        <button class="game-btn curious" data-answer="curious">${lang.curiousBtn}</button>
+      </div>
+      <div id="feedbackArea" class="feedback hide"></div>
+      <button id="nextQuestionBtn" class="next-btn hide">${lang.nextBtn}</button>
+    `;
+    gameArea.innerHTML = html;
+
+    const mythBtn = gameArea.querySelector('[data-answer="myth"]');
+    const realityBtn = gameArea.querySelector('[data-answer="reality"]');
+    const curiousBtn = gameArea.querySelector('[data-answer="curious"]');
+    const nextBtn = gameArea.querySelector('#nextQuestionBtn');
+
+    function handleAnswer(selected) {
+      if (answered) return;
+      answered = true;
+      const feedbackDiv = gameArea.querySelector('#feedbackArea');
+      const exp = getLocalizedExplanation(currentIndex);
+      const correct = correctAnswers[currentIndex];
+      const loc = localeData[currentLang];
+      let feedbackMsg = "";
+      let addScore = false;
+
+      if (selected === 'myth' || selected === 'reality') {
+        const isCorrect = (selected === correct);
+        addScore = isCorrect;
+        feedbackMsg = isCorrect ? loc.correctFeedback(exp) : loc.wrongFeedback(exp);
+        if (isCorrect) { score++; updateStatsUI(); }
+        feedbackDiv.classList.remove('hide');
+        feedbackDiv.classList.add(isCorrect ? 'correct' : 'wrong');
+        feedbackDiv.innerHTML = `<strong>${isCorrect ? '✔️' : '⚠️'}</strong> ${feedbackMsg}`;
+      } 
+      else if (selected === 'curious') {
+        const answerType = (correct === 'myth') ? loc.mythType : loc.realityType;
+        feedbackMsg = loc.curiousFeedback(answerType, exp);
+        addScore = true;
+        score++;
+        updateStatsUI();
+        feedbackDiv.classList.remove('hide');
+        feedbackDiv.classList.add('correct');
+        feedbackDiv.innerHTML = `<strong>💬 ${currentLang === 'zh' ? '讨论' : (currentLang === 'en' ? 'DISCUSSION' : 'ОБСУЖДЕНИЕ')}:</strong> ${feedbackMsg}`;
+      }
+
+      mythBtn.disabled = true;
+      realityBtn.disabled = true;
+      curiousBtn.disabled = true;
+      nextBtn.classList.remove('hide');
+    }
+
+    mythBtn.addEventListener('click', () => handleAnswer('myth'));
+    realityBtn.addEventListener('click', () => handleAnswer('reality'));
+    curiousBtn.addEventListener('click', () => handleAnswer('curious'));
+    nextBtn.addEventListener('click', () => {
+      currentIndex++;
+      if (currentIndex < totalQuestions) {
+        renderCurrentQuestion();
+        updateStatsUI();
+      } else {
+        renderGameOver();
+      }
+    });
+  }
+
+  function renderGameOver() {
+    const loc = localeData[currentLang];
+    const maxPossible = totalQuestions;
+    const percent = Math.round((score / maxPossible) * 100);
+    let encouragement = "";
+    if (percent === 100) encouragement = currentLang === 'ru' ? "👏 Идеально!" : (currentLang === 'en' ? "👏 Perfect!" : "👏 完美！");
+    else if (percent >= 70) encouragement = currentLang === 'ru' ? "🎉 Отлично!" : (currentLang === 'en' ? "🎉 Great!" : "🎉 优秀！");
+    else if (percent >= 40) encouragement = currentLang === 'ru' ? "🌟 Хорошо!" : (currentLang === 'en' ? "🌟 Good!" : "🌟 不错！");
+    else encouragement = currentLang === 'ru' ? "📚 Это только начало!" : (currentLang === 'en' ? "📚 Keep exploring!" : "📚 继续探索吧！");
+
+    const html = `
+      <div class="result-panel">
+        <div style="font-size:3rem;">${loc.gameOver}</div>
+        <div style="font-size:2rem; margin:16px 0;">${loc.encouragementPrefix} ${score} / ${maxPossible}</div>
+        <div style="font-size:1.2rem;">${encouragement}</div>
+        <div style="margin-top: 20px; background:#eef4fc; padding:16px; border-radius: 32px;">
+          ${loc.thanksMsg}
+        </div>
+        <button id="restartGameBtn" class="restart-btn">${loc.restart}</button>
+      </div>
+    `;
+    gameArea.innerHTML = html;
+    const restart = document.getElementById('restartGameBtn');
+    if (restart) restart.addEventListener('click', () => { resetGame(); });
+  }
+
+  function resetGame() {
+    currentIndex = 0;
+    score = 0;
+    answered = false;
+    updateStatsUI();
+    renderCurrentQuestion();
+  }
+
+  function applyUILang() {
+    const data = localeData[currentLang];
+    mainTitle.innerText = data.title;
+    subTitle.innerText = data.sub;
+    scoreLabelSpan.innerHTML = data.scoreLabel;
+    qLabelSpan.innerHTML = data.qLabel;
+    footerSpan.innerText = data.footer;
+    totalSpan.innerText = totalQuestions;
+    if (currentIndex >= totalQuestions) renderGameOver();
+    else renderCurrentQuestion();
+    updateStatsUI();
+  }
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      if (btn.getAttribute('data-lang') === lang) btn.classList.add('active');
+      else btn.classList.remove('active');
+    });
+    applyUILang();
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  totalSpan.textContent = totalQuestions;
+  applyUILang();
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-lang')));
+  });
+  resetGame();
+</script>
+</body>
+</html>
